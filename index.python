@@ -1,0 +1,142 @@
+# ==========================================================
+# Blood Report Analysis using Gemini Vision
+# Compatible with google-genai >= 1.x
+#
+# Install:
+# pip install -U google-genai pillow
+# ==========================================================
+
+from google import genai
+from PIL import Image
+import os
+
+# ----------------------------------------------------------
+# API KEY
+# ----------------------------------------------------------
+API_KEY = "AQ.Ab8RN6L0Lk7Ke--8_iq2PO_CxKUzeGWdpQFtc65NUNxOrWx9nQ"
+
+# ----------------------------------------------------------
+# IMAGE PATH
+# ----------------------------------------------------------
+IMAGE_PATH = "/content/WhatsApp Image 2026-07-21 at 10.03.52.jpeg"
+
+# ----------------------------------------------------------
+# Initialize Gemini Client
+# ----------------------------------------------------------
+client = genai.Client(api_key=API_KEY)
+
+# ----------------------------------------------------------
+# Check Image Exists
+# ----------------------------------------------------------
+if not os.path.exists(IMAGE_PATH):
+    raise FileNotFoundError(f"Image not found: {IMAGE_PATH}")
+
+image = Image.open(IMAGE_PATH)
+
+# ----------------------------------------------------------
+# Get Available Models
+# ----------------------------------------------------------
+print("Fetching available Gemini models...\n")
+
+available_models = [m.name for m in client.models.list()]
+
+# ----------------------------------------------------------
+# Preferred Models (Newest First)
+# ----------------------------------------------------------
+preferred_models = [
+    "models/gemini-3.5-flash",
+    "models/gemini-3.1-flash-image",
+    "models/gemini-3.1-flash-lite",
+    "models/gemini-3.1-pro-preview",
+    "models/gemini-flash-latest",
+    "models/gemini-pro-latest",
+    "models/gemini-2.0-flash",
+    "models/gemini-2.0-flash-001",
+    "models/gemini-2.0-flash-lite",
+    "models/gemini-2.0-flash-lite-001"
+]
+
+model_name = None
+
+for model in preferred_models:
+    if model in available_models:
+        model_name = model
+        break
+
+if model_name == None:
+    print("\nNo compatible model found.")
+    print("Available Models:")
+    for m in available_models:
+        print(m)
+    exit()
+
+print(f"Using Model: {model_name}\n")
+
+# ----------------------------------------------------------
+# Prompt
+# ----------------------------------------------------------
+prompt = """
+You are an expert medical laboratory report analyzer.
+
+Analyze the uploaded blood report carefully.
+
+Return your response in the following format.
+
+================================================
+
+PATIENT REPORT SUMMARY
+
+================================================
+
+1. Extract every laboratory test into a markdown table.
+
+Columns:
+- Test Name
+- Patient Value
+- Normal Range
+- Status (Low / Normal / High)
+
+------------------------------------------------
+
+2. Explain every abnormal value.
+
+3. Mention possible causes.
+
+4. Mention possible symptoms.
+
+5. Suggest foods that may help.
+
+6. Suggest lifestyle improvements.
+
+7. Mention whether immediate doctor consultation is recommended.
+
+8. Give an overall health summary.
+
+9. Mention that this analysis is AI-assisted and not a medical diagnosis.
+"""
+
+# ----------------------------------------------------------
+# Generate Response
+# ----------------------------------------------------------
+print("Analyzing report...\n")
+
+try:
+
+    response = client.models.generate_content(
+        model=model_name,
+        contents=[prompt, image]
+    )
+
+    print("=" * 80)
+    print(response.text)
+    print("=" * 80)
+
+    with open("blood_report_analysis.txt", "w", encoding="utf-8") as f:
+        f.write(response.text)
+
+    print("\nAnalysis saved to: blood_report_analysis.txt")
+
+except Exception as e:
+
+    print("\nError while generating response:\n")
+    print(e)
