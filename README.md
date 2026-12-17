@@ -8,3 +8,7 @@ A Python prototype that sends a sample report image to Gemini for analysis. Use 
 4. Run `python index.python`. The script lists available models before processing the image.
 
 This is an educational demo. Clinical interpretation requires a qualified professional.
+
+## Local files
+
+Keep synthetic inputs under `reports/` and point `REPORT_IMAGE` there. The script writes its response to `blood_report_analysis.txt`. Both paths and local environment files are ignored by Git. Review staged files before committing, especially if you use another image path.
