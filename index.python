@@ -13,12 +13,12 @@ import os
 # ----------------------------------------------------------
 # API KEY
 # ----------------------------------------------------------
-API_KEY = "AQ.Ab8RN6L0Lk7Ke--8_iq2PO_CxKUzeGWdpQFtc65NUNxOrWx9nQ"
+API_KEY = os.environ["GEMINI_API_KEY"]
 
 # ----------------------------------------------------------
 # IMAGE PATH
 # ----------------------------------------------------------
-IMAGE_PATH = "/content/WhatsApp Image 2026-07-21 at 10.03.52.jpeg"
+IMAGE_PATH = os.environ.get("REPORT_IMAGE", "sample.png")
 
 # ----------------------------------------------------------
 # Initialize Gemini Client
